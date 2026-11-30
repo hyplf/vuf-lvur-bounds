@@ -1,0 +1,590 @@
+{
+  "command": "bash lean/build.sh",
+  "exit_code": 0,
+  "declaration_count": 116,
+  "toolchain": "Lean 4.37.0-rc1 (commit 0b77e12952ad)",
+  "mathlib_revision": "31ce06eaadf4a200c0e1407c5f10953cf606b8f8",
+  "declarations": {
+    "ap_sides": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "sector_min_angle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "min_angle_attained": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lower_equality_angles": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "reduced_top_equality": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "sector_max_angle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "upper_equality_angles": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "inverse_stable_min": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "inverse_stable_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lower_certificate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "upper_certificate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lower_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "uPlus_lower": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "uPlus_over_L_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lower_gain_decreases": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "dft_line_interval": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "phase_interval": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "composed_interval": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "corollary1_compliance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "corollary1_ambiguity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "rounded_readings": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "rounded_readings_half_open": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "corollary2_rms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "corollary2_rms_upper_attained": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "nema_five_percent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "compliance_95_percent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "pooling_rms_certificate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "pooling_chord_certificate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "pooling_direct_D_counterexample": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lower_root": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lower_lt_half": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "sector_lower_equality": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lower_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lower_attained_sector": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "forward_interval": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lower_iff_progression": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "reduced_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "negative_family": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "negative_family_range": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ordered_max_shape": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ordered_min_shape": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "upper_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "highH_spec": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lowH_spec": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "fromH_spec": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "inverse_order": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "inverse_closed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "inverse_half_open": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "inverse_endpoints": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "balance_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "reading_lt_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "half_open_sharp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lower_gain_at_balance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lower_gain_at_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "min_angle_at_balance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "cis_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "inverse_channels": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "inverse_rotation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "rotation_range": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "measured_true_interval": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "gain_parameter": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "gain_at_star": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "exact_universal_multiplier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "universal_multiplier_attained": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "kGain_derivative": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "kGain_increasing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "kGain_decreasing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "kOf_increasing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "operating_gain_increases": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "five_percent_band": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "k_parameter_interval": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "k_parameter_onto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "optimum_decimals": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "zero_sequence_free": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "negSeq_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "phasor_magnitudes": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lineLVUR_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "exists_LVUR_gt_VUF": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "exists_VUF_gt_two_div_sqrt_three_LVUR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "omega_relations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "cyclic_line_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "conjugation_reciprocal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "two_percent_reading": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "five_percent_reading": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ten_percent_reading": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "twenty_percent_reading": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "table1_thresholds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "two_percent_counterexample": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "hRatio_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lvur_even": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lvur_periodic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "sector_representative": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lvur_of_representative": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "sector_order": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "mid_cos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "last_cos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "sum_magnitude_sq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "continuous_lvur": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "residual_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "reduced_residual": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ordered_shape_data": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ordered_residual": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "heron_beta": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "from_magnitudes": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "triangle_realization": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "equilateral_case": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "phasor_area_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "reduced_upper": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "upper_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "upper_attained": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "magnitude_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "magnitude_sq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "magnitude_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "upper_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "topShape_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "normalized_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source": "lean/VUFBounds.lean"
+}

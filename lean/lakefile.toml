@@ -1,0 +1,7 @@
+name = "VUFBounds"
+version = "0.1.0"
+defaultTargets = ["VUFBounds"]
+
+[[lean_lib]]
+name = "VUFBounds"
+globs = ["VUFBounds", "VUFBounds.+"]

@@ -1,0 +1,44 @@
+[
+ {
+  "limit": "IEC 60034-1 motor, long-term",
+  "VUF_limit": 0.01,
+  "LVUR_certify_compliant_max": 0.0086597939635004,
+  "LVUR_certify_violation_min": 0.010024625795947406
+ },
+ {
+  "limit": "GB/T 15543 per-user",
+  "VUF_limit": 0.013,
+  "LVUR_certify_compliant_max": 0.01125731946836852,
+  "LVUR_certify_violation_min": 0.01304142841073579
+ },
+ {
+  "limit": "IEC 60034-1 motor, short-term",
+  "VUF_limit": 0.015,
+  "LVUR_certify_compliant_max": 0.012988828312828198,
+  "LVUR_certify_violation_min": 0.015054988441131682
+ },
+ {
+  "limit": "GB/T 15543 normal",
+  "VUF_limit": 0.02,
+  "LVUR_certify_compliant_max": 0.017316827520674278,
+  "LVUR_certify_violation_min": 0.020097012965643476
+ },
+ {
+  "limit": "GB/T 15543 per-user short-term",
+  "VUF_limit": 0.026,
+  "LVUR_certify_compliant_max": 0.022508574399762497,
+  "LVUR_certify_violation_min": 0.026162446419760496
+ },
+ {
+  "limit": "Illustrative VUF limit",
+  "VUF_limit": 0.03,
+  "LVUR_certify_compliant_max": 0.025968340465459556,
+  "LVUR_certify_violation_min": 0.030214941781828413
+ },
+ {
+  "limit": "GB/T 15543 short-term",
+  "VUF_limit": 0.04,
+  "LVUR_certify_compliant_max": 0.03461157299935288,
+  "LVUR_certify_violation_min": 0.04037621460264047
+ }
+]

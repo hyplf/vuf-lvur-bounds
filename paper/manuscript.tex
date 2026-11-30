@@ -1,0 +1,348 @@
+\RequirePackage{fix-cm}
+\RequirePackage{amsthm}
+\documentclass[pdflatex,sn-mathphys,Numbered]{sn-jnl}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage[title]{appendix}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{manyfoot}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[section]{placeins}
+\usepackage{microtype}
+
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{thmstyletwo}
+\newtheorem{remark}{Remark}
+
+\newcommand{\LVUR}{\mathrm{LVUR}}
+\newcommand{\VUF}{\mathrm{VUF}}
+
+\raggedbottom
+
+\begin{document}
+
+\title[Exact Conversion Between LVUR and VUF]{Exact Conversion Between Line-Voltage Unbalance Rate and Voltage Unbalance Factor: Sharp Decision Thresholds and a Lean~4 Formalization}
+
+\author*{\fnm{Jiashuo} \sur{Yan}}\email{2024040903018@std.uestc.edu.cn}
+
+\affil*{\orgdiv{School of Mechanical and Electrical Engineering}, \orgname{University of Electronic Science and Technology of China}, \orgaddress{\city{Chengdu}, \postcode{611731}, \country{China}}}
+
+\abstract{A line-voltage unbalance rate (LVUR) reading of 2\% does not determine whether a 2\% negative-sequence voltage unbalance factor (VUF) limit is met: under positive-sequence dominance, VUF spans [1.9903\%, 2.3101\%]. NEMA motor derating uses LVUR, whereas IEC, European, and Chinese power-quality and machine standards specify VUF; existing conversions rely on numerical sweeps, heuristics, or small-angle approximations. This paper derives and proves the exact bidirectional closed-form conversion for fundamental line-to-line voltages. For every positive LVUR below 50\%, attainable VUF values form a closed radical interval, minimized when one line voltage is low and two are equal and maximized when the three line magnitudes form an arithmetic progression. Inverting these envelopes yields outward-rounded LVUR decision thresholds aligned with EN~50160, IEC~61000-2-2, GB/T~15543, and IEC~60034-1: at 2\%, LVUR $\le 1.7316\%$ guarantees $\VUF \le 2\%$ and LVUR $> 2.0098\%$ proves $\VUF > 2\%$. The analysis also establishes the global ratio supremum 1.047547\dots, a 4.9433\% VUF cutoff for the 5\% NEMA ceiling, sharp harmonic and gain-mismatch root-mean-square (RMS) bounds over independent channel factors, and aggregation certificates. Across 36,004 ten-cycle photovoltaic-feeder windows and 25,715 boundary-crossing phasor measurement unit (PMU) frames, all measurements satisfy the fundamental envelopes and all feeder windows satisfy the sharp RMS bracket with zero false certificates, while naive LVUR substitution commits 945 false passes at a surrogate 0.3775\% feeder cutoff and 14 at the 2\% PMU limit. All 116 public theorems covering these results are machine-checked in Lean~4.}
+
+\keywords{Voltage unbalance, NEMA MG~1, Symmetrical components, Power quality standards, Induction motor derating, Formal verification}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Three-phase voltage unbalance is assessed by two families of indices that serve distinct engineering workflows. NEMA MG~1~\cite{nemaMG1} defines the line-voltage unbalance rate (LVUR) as the largest deviation of the three line-to-line voltage magnitudes from their mean, divided by the mean, so that it can be evaluated directly from three voltmeters, and indexes its induction-motor derating curve by LVUR. By contrast, European, international, and Chinese power-quality and rotating-machine standards---including EN~50160~\cite{en50160}, IEC~61000-2-2~\cite{iec6100022}, GB/T~15543~\cite{gb15543}, IEC~60034-1~\cite{iec60034}, and IEC~60034-26~\cite{iec6003426}---state supply compatibility limits and motor capability curves in the voltage unbalance factor (VUF), the ratio of negative- to positive-sequence fundamental voltage, because negative-sequence currents govern rotor and stator thermal stress~\cite{kersting1997,lee1999,vonjouanne2001,faiz2004,anwari2010,donolo2020}. Instruments built to IEC~61000-4-30~\cite{iec61000430} report VUF, IEEE Std~1159~\cite{ieee1159} documents both definitions, and recent distribution-network surveys review unbalance categories and impacts~\cite{ma2020}.
+
+Converting between the two indices is essential whenever an installation, contract, or legacy archive retains only a single scalar index, as in NEMA-indexed motor-protection relays, three-voltmeter inspection records that log only the computed LVUR, scalar SCADA historical archives, and cross-standard equipment specifications. Although an exact formula recovering VUF from all three fundamental line magnitudes is well established~\cite{cigre1992,ghijselen2005,iec61000430}, scalar-only specifications and logs discard the individual line magnitudes.
+
+Previous single-index comparisons between LVUR and VUF have been predominantly numerical or approximate. Pillay and Manyage~\cite{pillay2001} fixed the most deviated line voltage above the mean, swept the remaining magnitude, and tabulated VUF ranges for $\LVUR=2,5,10,20\%$, prompting further definitional discussion by Bollen~\cite{bollen2002}. Singh et al.~\cite{singh2007} compared five definitions across phasor sweeps, and Chen et al.~\cite{chen2013} sought extreme VUF values using a genetic algorithm inside a bounded phase-voltage perturbation box. Girigoudar et al.~\cite{girigoudar2019,girigoudar2020} derived $\LVUR\lesssim\VUF\lesssim(2/\sqrt3)\,\LVUR$ under small-angle approximations and noted sampled configurations outside those bounds, while Zabihi et al.~\cite{zabihi2025} reported numerical LVUR/VUF ratio intervals for VUF bands up to 3\% in high-DER distribution networks. Without exact single-index envelopes and equality proofs, however, tabulated sweeps can omit extremal branches, heuristic searches cannot certify global extrema, and first-order approximations cannot guarantee compliance near a regulatory boundary.
+
+In this paper we derive and prove closed-form, sharp bidirectional envelopes connecting scalar LVUR and VUF, together with their exact extremal voltage configurations and machine-checked engineering decision rules:
+\begin{enumerate}
+\item \emph{Exact envelopes, extremizers, and prior-art reconciliation} (Sections~\ref{sec:setup} and~\ref{sec:main}): Using the triangle magnitude invariant and its identity with the IEC $\beta$-formula, we establish the exact radical VUF interval for any LVUR, the forward $\LVUR/\VUF$ envelopes, global elementary bounds, and the best universal multiplier, accounting quantitatively for earlier numerical bounds.
+\item \emph{Sharp decision thresholds, meter extensions, and aggregation} (Section~\ref{sec:engineering}): Inverting the envelopes yields outward-rounded LVUR thresholds for EN~50160, IEC~61000-2-2, GB/T~15543, and IEC~60034-1, standard-specific quadratic-mean and arithmetic-mean aggregation certificates, a generalized sharp mean-coupled root-mean-square (RMS) and per-channel gain-mismatch bound, and a quantitative comparison of NEMA MG~1 and IEC~60034-26 motor derating.
+\item \emph{Multi-regime field validation} (Section~\ref{sec:field}): Continuous 25~kHz waveforms across 36,004 photovoltaic-feeder windows test the sharp RMS rule under real broadband harmonic distortion and at a surrogate threshold set at the sample 95th-percentile VUF, while 25,715 boundary-crossing field PMU frames spanning 0.001\%--37.188\% VUF evaluate the fundamental decision rule directly across the 1\%--4\% threshold boundaries.
+\item \emph{Kernel-verified proofs} (Section~\ref{sec:lean}): Because decision thresholds propagate into relay settings, procurement specifications, and standards, all 116 public theorems covering the conversion envelopes, all twelve tabulated thresholds, the sharp RMS bound and its strict-triangle upper attainment, and the pooling certificates and counterexample are formally proved in Lean~4 with Mathlib from foundational axioms.
+\end{enumerate}
+
+\section{Model and the magnitude invariant}\label{sec:setup}
+
+Let $a=e^{\mathrm{j}2\pi/3}$. Fundamental line-to-line phasors $V_{ab},V_{bc},V_{ca}$ satisfy $V_{ab}+V_{bc}+V_{ca}=0$ identically and are therefore free of zero sequence, so they decompose uniquely as
+\begin{equation}
+(V_{ab},V_{bc},V_{ca}) = P\,(1,a^2,a)+Q\,(1,a,a^2),\qquad P\neq0,
+\end{equation}
+where $P$ and $Q$ are the positive- and negative-sequence line components and $u=\VUF=|Q|/|P|$. We assume positive-sequence dominance, $0\le u<1$, fixing the orientation $|P|>|Q|$: complex conjugation exchanges $P$ and $Q$ while preserving all three line magnitudes and mapping $u$ to $1/u$, so line-magnitude readings alone determine $u$ only on the positive-sequence-dominant branch. Under $0\le u<1$, exact balance satisfies $u=0$ if and only if all three line magnitudes are equal; for unbalanced systems we take $0<u<1$. A common scaling and rotation leave both indices unchanged, so we may set $P=1$ and $Q=u e^{\mathrm{j}\phi}$, yielding the three line magnitudes
+\begin{equation}\label{eq:mags}
+m_k=\sqrt{1+u^2+2u\cos(\phi+2\pi k/3)},\qquad k=0,1,2.
+\end{equation}
+With $\bar m=(m_0+m_1+m_2)/3$, the NEMA index is $L=\LVUR=\max_k|m_k-\bar m|/\bar m$. Given phase-to-neutral phasors, forming cyclic line differences multiplies $P$ and $Q$ by $1-a^2$ and $1-a$, which share modulus $\sqrt3$, so VUF computed from phase voltages equals VUF computed from line voltages; LVUR is always evaluated on line-to-line magnitudes. Phase-voltage magnitude indices such as the IEEE phase-voltage unbalance rate (PVUR)~\cite{ieee1159} admit no analogous bound with VUF because zero-sequence voltage shifts the three phase magnitudes while leaving both line-to-line magnitudes and VUF unchanged~\cite{chen2013}. Sections~\ref{sec:setup} and~\ref{sec:main} treat fundamental-frequency, steady-state phasors; Section~\ref{sec:engineering} treats distorted RMS and gain-mismatched readings.
+
+Because $V_{ab}+V_{bc}+V_{ca}=0$, the magnitudes $(m_0,m_1,m_2)$ form the sides of a closed triangle. Writing $S=\sum_{k=0}^2 m_k^2$, $\beta=\sum_{k=0}^2 m_k^4/S^2$, and $\Delta$ for the triangle area, Heron's formula $16\Delta^2=2\sum_{j<k}m_j^2 m_k^2-\sum_k m_k^4=S^2(1-2\beta)$ together with $\sum_k\cos(\phi+2\pi k/3)=0$ and $\sum_k\cos^2(\phi+2\pi k/3)=3/2$ gives $S=3(1+u^2)$ and $16\Delta^2=3(1-u^2)^2$, hence
+\begin{equation}\label{eq:invariant}
+H:=\frac{4\sqrt3\,\Delta}{S}=\sqrt{3-6\beta}=\frac{1-u^2}{1+u^2},\qquad u=F(H):=\sqrt{\frac{1-H}{1+H}}.
+\end{equation}
+Equation~\eqref{eq:invariant} links the triangle area-to-inertia invariant $H$ directly to the IEC~61000-4-30 / EN~50160 magnitude-only $\beta$-formula~\cite{cigre1992,ghijselen2005,iec61000430}: $H$ is scale-free, equals one for an equilateral triangle and vanishes as the triangle degenerates, and $F$ is strictly decreasing. Conversely, any three positive lengths satisfying the strict triangle inequalities close a nondegenerate triangle whose phasors realize $\VUF=F(H)$ once the orientation $|P|>|Q|$ is chosen. Converting between scalar LVUR and VUF is therefore a geometric extremal problem on triangles: at a prescribed LVUR, which shapes maximize and minimize $H$?
+
+\section{Exact conversion}\label{sec:main}
+
+In the phasor variables $(u,\phi)$, LVUR is a piecewise maximum divided by the angle-dependent mean $\bar m$. Normalizing the triangle sides to unit mean removes both obstacles: selecting a side that attains the largest absolute deviation yields, after permutation,
+\begin{equation}\label{eq:param}
+1+d,\qquad 1-\tfrac d2+\tfrac w2,\qquad 1-\tfrac d2-\tfrac w2,\qquad |d|=L,\quad 0\le w\le L,
+\end{equation}
+since the other two deviations are $(-d\pm w)/2$ and their largest absolute value $(|d|+w)/2$ cannot exceed $L$. Positivity and the strict triangle inequalities force every normalized side into $(0,3/2)$, which requires $0<L<1$ and $1-2d>0$; in particular, $d=+L$ is feasible only when $L<1/2$, whereas $L\ge1/2$ forces $d=-L$ and $w<1-L$. Substituting~\eqref{eq:param} into Heron's product, whose three short factors are $3-2m_k$ for unit-mean sides, gives
+\begin{equation}\label{eq:H2}
+H^2=\frac{(1-2d)\big((1+d)^2-w^2\big)}{\big(1+d^2/2+w^2/6\big)^2}.
+\end{equation}
+At fixed $d$ the numerator decreases and the denominator increases with $w$, so $H^2$ and $H$ are strictly decreasing in $w$; at $w=0$ the numerator for $d=-L$ exceeds that for $d=+L$ by $4L^3$ while the denominators are identical. These two facts determine every extremal shape.
+
+\begin{theorem}[VUF interval for a given LVUR]\label{thm:inverse}
+Let $0\le L<1$. Attainable pairs $(L,u)$ for fundamental line voltages with $0\le u<1$ fall into three regimes: (i)~at balance, $L=0$ if and only if $u=0$; (ii)~for $0<L<1/2$, attainable values form the closed interval $u_-(L)\le u\le u_+(L)$, where
+\begin{equation}\label{eq:upm}
+u_-(L)=\frac{L(2-L/2)}{1+L^2/2+(1-L)\sqrt{1+2L}},\qquad
+u_+(L)=\frac{L\sqrt{16/3+4L^2/9}}{1+2L^2/3+\sqrt{1-4L^2}},
+\end{equation}
+with the lower endpoint attained if and only if the line magnitudes are proportional to $(1-L,\,1+L/2,\,1+L/2)$, the one-low configuration where one line voltage is depressed and two are equal, and the upper endpoint attained if and only if they are proportional to $(1-L,\,1,\,1+L)$, forming an arithmetic progression; and (iii)~for $1/2\le L<1$, the attainable set is the half-open interval $[u_-(L),1)$.
+\end{theorem}
+
+\begin{proof}
+By~\eqref{eq:H2} the largest $H$ at fixed $L$ occurs uniquely up to permutation at $d=-L$, $w=0$, giving $H_{\rm hi}=(1-L)\sqrt{1+2L}/(1+L^2/2)$. For $L<1/2$ both signs of $d$ admit $w=L$, yielding the arithmetic progression $(1-L,1,1+L)$ and minimizing $H$ uniquely at $H_{\rm lo}=\sqrt{1-4L^2}/(1+2L^2/3)$. Since $F$ is strictly decreasing, $u_-=F(H_{\rm hi})$ and $u_+=F(H_{\rm lo})$, and the cancellation-free expressions~\eqref{eq:upm} follow from $F(H)=\sqrt{1-H^2}/(1+H)$. Continuity of~\eqref{eq:H2} along $d=-L$ shows every intermediate value is attained. For $L\ge1/2$ the side $1+L$ violates the strict triangle inequality, forcing $d=-L$ and $w<1-L$; as $w\uparrow1-L$ the triangle flattens with $H\to0$, so $u\to1$ without being attained because $u=1$ corresponds to a degenerate triangle excluded by $|P|>|Q|$. At $L=0$ all normalized sides equal one, so $H=1$ and $u=0$.
+\end{proof}
+
+Throughout this paper, printed interval endpoints and decision cutoffs are outward-rounded: lower ends and compliance ceilings are rounded down, whereas upper ends and violation floors are rounded up, so every stated implication holds strictly at the printed digits, while mathematical constants carry trailing ellipses. Under this convention, Theorem~\ref{thm:inverse} yields $\VUF\in[1.9903\%,\,2.3101\%]$ at $\LVUR=2\%$ and $\VUF\in[19.3229\%,\,23.8089\%]$ at $\LVUR=20\%$. Because $u_-(L)<L$ for every $L>0$ (Fig.~\ref{fig:inverse}), LVUR exceeds VUF along the one-low branch whenever one line voltage is depressed and the other two are nearly equal.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_inverse.pdf}
+\caption{Exact interval of VUF$/L$ for an LVUR reading $L$ from Theorem~\ref{thm:inverse}, compared against the tabulated ranges of Pillay and Manyage~\cite{pillay2001}, the genetic-algorithm interval of Chen et al.~\cite{chen2013} at $L=20\%$, and the approximate bound $2/\sqrt3$ of Girigoudar et al.~\cite{girigoudar2019}.}\label{fig:inverse}
+\end{figure}
+
+\begin{theorem}[Forward envelopes and elementary bounds]\label{thm:forward}
+For $0<u<1$ let $s=\sqrt{1+u+u^2}$ and
+\begin{equation}\label{eq:UD}
+U(u)=\frac{2(s-1+u)}{2s+1-u},\qquad D(u)=\sqrt{\frac{2\gamma_0}{\beta_0+\sqrt{\beta_0^2+4\alpha_0\gamma_0}}},
+\end{equation}
+with $h=(1-u^2)/(1+u^2)$, $\beta_0=4+4h^2/3$, $\gamma_0=1-h^2$, and $\alpha_0=4h^2/9$. Every set of fundamental line voltages with $\VUF=u$ satisfies $D(u)\le\LVUR\le U(u)$, and every intermediate value is attained. The maximum is attained if and only if $\phi=\pi/3+2\pi k/3$, where two larger line magnitudes are equal, and the minimum if and only if the line magnitudes form an arithmetic progression. Moreover, for all $0<u<1$,
+\begin{equation}\label{eq:simple}
+\frac{\sqrt3}{2}\,\frac{u}{1+u^2}\ \le\ D(u)\ \le\ \LVUR\ \le\ U(u)\ \le\ u\!\left(1+\frac{u}{4}\right),
+\end{equation}
+where the lower elementary bound is sharp to first order and the upper bound is sharp to second order at balance.
+\end{theorem}
+
+\begin{proof}
+At $\phi=\pi/3$ the sides are $(s,s,1-u)$, the minimizing shape of Theorem~\ref{thm:inverse} for $L=U(u)$, so $u_-(U(u))=u$. Because $H_{\rm hi}^2$ has numerator derivative $-6L(1-L)<0$ and increasing denominator, $u_-$ is strictly increasing, making $u_-(L)\le u$ equivalent to $L\le U(u)$. Two cosines in~\eqref{eq:mags} coincide only at $\phi\equiv0$ or $\pi/3\pmod{2\pi/3}$, with two equal larger sides only at $\pi/3$. Inverting the strictly increasing $u_+$ via $H_{\rm lo}(L)=h$ yields $\alpha_0 L^4+\beta_0 L^2-\gamma_0=0$, whose positive root is $D(u)$. Continuity of $\phi\mapsto L$ gives intermediate values. For the lower inequality in~\eqref{eq:simple}, $1-h^2=(16L^2/3+4L^4/9)/(1+2L^2/3)^2\le16L^2/3$ at $L=D(u)$ with $1-h^2=4u^2/(1+u^2)^2$. For the upper inequality, $U(u)\le u(1+u/4)$ rearranges to $(2-2u-u^2/2)s\le(1-u)(2+u+u^2/4)$; this holds trivially when $2-2u-u^2/2\le0$, and when $2-2u-u^2/2>0$, equivalently $u<2\sqrt2-2$, squaring gives the nonnegative difference $\frac{3}{16}u^3(24-17u-10u^2-u^3)>0$.
+\end{proof}
+
+Write $g(u)=U(u)/u$ for the largest attainable ratio $\LVUR/\VUF$ at VUF~$u$. The first-order small-angle relation $(\sqrt3/2)\VUF\lesssim\LVUR\lesssim\VUF$~\cite{girigoudar2019} is the balance limit of Theorem~\ref{thm:forward}; away from balance $g(u)$ rises above one and $D(u)/u$ falls below $\sqrt3/2$ (Fig.~\ref{fig:envelopes}). The elementary bounds~\eqref{eq:simple} already deliver pocket-calculator thresholds within $0.0004$ percentage points of the exact $2\%$ cutoffs: outward-rounded $1.7313\%$ versus $1.73168\dots\%$ for the compliance cutoff, and $2.0100\%$ versus $2.00970\dots\%$ for the violation cutoff.
+
+\begin{theorem}[Best universal multiplier]\label{thm:multiplier}
+The supremum $\sup_{0<u<1}g(u)=g_*$ is attained on $(0,1)$ at
+\begin{equation}\label{eq:mult}
+\begin{aligned}
+k_*&=\frac{7-\sqrt{33}}{2},\qquad u_*=\frac{2k_*-1}{1-k_*^2}=0.421535\dots,\\
+g_*&=\frac{2(1+k_*)^2(1-k_*)}{(2-k_*)^2}=1.047547\dots
+\end{aligned}
+\end{equation}
+Over the standard operating range $0<u\le5\%$, the outward-rounded ratio bounds are $0.8648\le\LVUR/\VUF\le1.0116$.
+\end{theorem}
+
+\begin{proof}
+Setting $k=(s-1)/u=(1+u)/(1+s)$ defines an increasing bijection $u=(2k-1)/(1-k^2)$ from $(1/2,\sqrt3-1)$ onto $(0,1)$, giving $g=2(1+k)^2(1-k)/(2-k)^2$ with $dg/dk=2(1+k)(k^2-7k+4)/(2-k)^3$, whose unique sign change on $(1/2,\sqrt3-1)$ occurs at $k_*$. On $(0,5\%]$, $g$ increases and $D(u)/u$ decreases, yielding the stated outward-rounded endpoint bounds; Lean formally encloses these ratios to eight digits within $[0.86487531,1.01157315]$.
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_envelopes.pdf}
+\caption{Exact envelopes $D(u)/u$ and $g(u)$ of LVUR/VUF from Theorems~\ref{thm:forward} and~\ref{thm:multiplier}, alongside the first-order constants $1$ and $\sqrt3/2$.}\label{fig:envelopes}
+\end{figure}
+
+\subsection{Comparison with prior numerical and approximate bounds}\label{subsec:comparison}
+
+The closed-form envelopes account quantitatively for earlier numerical and approximate bounds across four distinct methodologies. First, the ranges tabulated by Pillay and Manyage~\cite{pillay2001} match $u_+(L)$ at all four levels, and their $576/480/384$~V example is the arithmetic-progression extremizer of Theorem~\ref{thm:inverse}. Because their sweep restricts the most deviated line voltage to lie above the mean with $d=+L$, it omits the one-low branch $d=-L$ that minimizes VUF: restricted to $d=+L$, the minimum VUF is $10.3074\%$ at $L=10\%$ and $21.5438\%$ at $L=20\%$, matching the approximate $10.3\%$ and $21\%$ values read from their plot, whereas the unconstrained minima are $9.7945\%$ and $19.3229\%$. Second, in Chen et al.~\cite{chen2013}, the genetic-algorithm interval $19.50\text{--}23.56\%$ at $L=20\%$ for zero-sequence-free phase voltages lies strictly inside $[19.3229\%,23.8089\%]$; when zero sequence varies inside their $\pm15\%$ phase-magnitude box, their Table~5 reports $19.36\text{--}23.79\%$ even though zero sequence cancels identically from both LVUR and VUF, consistent with search-box truncation and finite heuristic optimization.
+
+Third, Girigoudar et al.~\cite{girigoudar2019,girigoudar2020} observed numerically that roughly 17\% of sampled configurations satisfied $\LVUR>\VUF$, outside their small-angle approximation $\LVUR\lesssim\VUF$; Theorem~\ref{thm:inverse} identifies those states with the neighborhood of the one-low configuration where $u_-(L)<L$. Their approximate upper ratio $2/\sqrt3=1.1547$ lies slightly below the exact ratio $u_+(L)/L=1.1550$ at $L=2\%$ and understates the exact $1.1904$ by 3\% at $L=20\%$. Fourth, Zabihi et al.~\cite{zabihi2025} reported numerical $\LVUR/\VUF$ bounds of $[0.866,1.005]$ for 1--2\% VUF and $[0.866,1.007]$ for 2--3\% VUF inside a magnitude-angle perturbation box; the exact envelope values at the band edges are $D(u)/u=0.8658$ and $0.8656$ at $u=2\%$ and $3\%$, and $g(u)=1.0049$ and $1.0072$, agreeing to three decimal places because their box contains near-extremal triangles.
+
+\section{Guaranteed decision thresholds and meter extensions}\label{sec:engineering}
+
+\subsection{Single-window thresholds and two-stage standards assessment}\label{subsec:thresholds}
+
+For any positive VUF threshold $u_{\lim}\in(0,1)$, inverting the strictly increasing envelopes $D$ and $U$ of Theorem~\ref{thm:forward} turns a single fundamental LVUR reading into an exact compliance or violation certificate.
+
+\begin{corollary}[Single-window decision rule]\label{cor:cert}
+Let $0<u_{\lim}<1$ be a VUF limit and $L$ the LVUR of fundamental line voltages with $0\le\VUF<1$. If $L\le D(u_{\lim})$, then $\VUF\le u_{\lim}$. If $L>U(u_{\lim})$, then $\VUF>u_{\lim}$. If $D(u_{\lim})<L\le U(u_{\lim})$, fundamental line-voltage configurations with $\LVUR=L$ exist both with $\VUF\le u_{\lim}$ and with $\VUF>u_{\lim}$, so $L$ alone cannot decide compliance; at $L=U(u_{\lim})$ the compliant configuration attains $\VUF=u_{\lim}$.
+\end{corollary}
+
+Because line-to-line voltages cancel zero sequence, Corollary~\ref{cor:cert} governs the negative-sequence component only; zero-sequence requirements such as the 1\% motor tolerance in IEC~60034-1 must be verified separately when phase-to-neutral voltages are present. Table~\ref{tab:thresholds} evaluates Corollary~\ref{cor:cert} across three classes of negative-sequence standards: total public supply limits at the point of common coupling (PCC) under EN~50160~\cite{en50160}, IEC~61000-2-2~\cite{iec6100022}, and GB/T~15543 Clause~4.1~\cite{gb15543}; allocable single-user PCC emission limits under GB/T~15543 Clause~4.2, which govern an individual user's contribution rather than total bus unbalance; and rotating-machine capability criteria under IEC~60034-1~\cite{iec60034}, cited to the 2004 and 2022 editions.
+
+At the standard 2.0\% normal supply limit of EN~50160, IEC~61000-2-2, and GB/T~15543, a fundamental LVUR of at most $1.7316\%$ guarantees $\VUF\le2\%$ and any reading above $2.0098\%$ proves $\VUF>2\%$. The exact undecidable band $(D(u_{\lim}),U(u_{\lim})]$ spans $0.28$ percentage points, and the outward-rounded cutoffs enclose a marginally wider conservative band. In networks with predominantly single-phase connections, EN~50160 and IEC~61000-2-2 permit up to 3\%, for which Corollary~\ref{cor:cert} yields $\le2.5968\%$ and $>3.0215\%$.
+
+\begin{table}[!ht]
+\caption{Outward-rounded fundamental LVUR decision thresholds from Corollary~\ref{cor:cert} across standard negative-sequence VUF limits and motor capability tolerances (PCC: point of common coupling).}\label{tab:thresholds}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xcc@{}}
+\toprule
+Limit $u_{\lim}$ & Standard clause and engineering scope & Guarantees $\VUF\le u_{\lim}$ & Proves $\VUF>u_{\lim}$\\
+\midrule
+1.0\% & IEC 60034-1 (7.2.1.1): motor capability, continuous & $\le 0.8659\%$ & $>1.0025\%$\\
+1.3\% & GB/T 15543 (4.2): single-user PCC emission, normal (allocable) & $\le 1.1257\%$ & $>1.3042\%$\\
+1.5\% & IEC 60034-1 (7.2.1.1): motor capability, short-term & $\le 1.2988\%$ & $>1.5055\%$\\
+2.0\% & EN 50160 (4.2.4) / IEC 61000-2-2 (4.6) / GB/T 15543 (4.1): total PCC supply, normal & $\le 1.7316\%$ & $>2.0098\%$\\
+2.6\% & GB/T 15543 (4.2): single-user PCC emission, short-time (allocable) & $\le 2.2508\%$ & $>2.6163\%$\\
+4.0\% & GB/T 15543 (4.1): total PCC supply, short-time & $\le 3.4611\%$ & $>4.0377\%$\\
+\botrule
+\end{tabularx}
+\end{table}
+
+Regulatory supply assessment proceeds in two stages rather than on single snapshots, with standard-specific time aggregation. Under EN~50160~\cite{en50160} and IEC~61000-4-30~\cite{iec61000430}, ten-cycle or twelve-cycle fundamental windows $j=1,\dots,n$ are aggregated over each ten-minute interval by the quadratic mean $u_{\rm agg}=\sqrt{\frac{1}{n}\sum_{j=1}^n u_j^2}$, and at least 95\% of ten-minute values over one week must not exceed $u_{\lim}$. Under GB/T~15543-2008 Clauses~6.2--6.4~\cite{gb15543}, ten-cycle measurements are first aggregated quadratically into 3~s recording values; 10-minute assessment values, or 1-minute values over 24~h for fluctuating loads, are then formed as the \emph{arithmetic mean} of those 3~s values alongside maximum-value checks for short-time limits. Within any quadratic-aggregation block---whether a ten-minute IEC/EN block or a 3~s GB/T block---where all window readings satisfy $L_j\le L_{\max}<1/2$, Theorem~\ref{thm:inverse} and strict monotonicity of $L\mapsto u_+(L)/L$ on $(0,1/2)$ yield two certified pooling bounds:
+\begin{equation}\label{eq:pooling}
+u_{\rm agg}\ \le\ \sqrt{\frac{1}{n}\sum_{j=1}^n u_+(L_j)^2}\ \le\ \frac{u_+(L_{\max})}{L_{\max}}\,L_{\rm agg},\qquad L_{\rm agg}:=\sqrt{\frac{1}{n}\sum_{j=1}^n L_j^2}.
+\end{equation}
+
+The middle term in~\eqref{eq:pooling} pools the exact per-window upper bounds, whereas the right-hand \emph{secant certificate} requires only the block quadratic-mean LVUR $L_{\rm agg}$ and block peak $L_{\max}$, avoiding window-level storage; its slope $u_+(L_{\max})/L_{\max}$ is $1.1552$ at $L_{\max}=2.5\%$ and $1.1568$ at $L_{\max}=5\%$. For GB/T~15543 arithmetic-mean aggregation of 3~s values, averaging the 3~s certificates from~\eqref{eq:pooling} bounds the 10-minute or 1-minute arithmetic mean directly, and by Cauchy--Schwarz the block quadratic bound~\eqref{eq:pooling} bounds that arithmetic mean conservatively as well.
+
+At the second stage, if at least 95\% of the ten-minute assessment blocks have a certified upper bound not exceeding $u_{\lim}$, then the nearest-rank 95th percentile of ten-minute VUF does not exceed $u_{\lim}$. Separately, for paired single-window records rather than independently aggregated blocks, if 95\% of windows satisfy $L_j\le D(u_{\lim})$, then at least 95\% satisfy $u_j\le u_{\lim}$, as formalized in Lean by \texttt{compliance\_95\_percent}.
+
+By contrast, substituting $L_{\rm agg}$ directly into $D(u_{\lim})$ is \emph{unsafe} because the squared upper envelope is convex in $L^2$. Setting $x=L^2$ and $t=1-\sqrt{1-4x}$ gives $u_+(\sqrt{x})^2=t(8-t)/((2-t)(6+t))$, which is strictly increasing and strictly convex on $0\le x<1/4$; by Jensen's inequality, concentrating unbalance into a subset of windows raises $u_{\rm agg}$ above $u_+(L_{\rm agg})$. For example, two equal-weight windows with $L_1=0\%$ and $L_2=2.4488\%$ yield $L_{\rm agg}=1.7316\%<D(2\%)$, yet $u_{\rm agg}=2.0003\%>2\%$ when the second window realizes the arithmetic-progression extremizer. Recomputing LVUR from ten-minute RMS-averaged line magnitudes is likewise unsafe because rotating the depressed phase across windows flattens the time-averaged line magnitudes while leaving VUF nonzero.
+
+\subsection{Meter extensions: rounding, harmonics, calibration mismatch, and windowing}\label{subsec:meters}
+
+Practical instruments introduce quantization, broadband harmonic content, per-channel gain errors, and finite-window leakage. First, if the true fundamental LVUR lies within $\pm\delta$ of a reported reading $L$, monotonicity of Theorem~\ref{thm:inverse} gives $\VUF\in[u_-(L-\delta),\,u_+(L+\delta)]$ whenever $0\le L-\delta$ and $L+\delta<1/2$; a $2.0\%$ reading rounded to one decimal place ($\delta=0.05\%$) yields $\VUF\in[1.9408\%,\,2.3679\%]$.
+
+Second, standard voltmeters report RMS line magnitudes $r_k$ that include non-fundamental content and per-channel voltage-transformer or instrument gain tolerances. Assuming orthogonal fundamental and non-fundamental components over the measurement window, each measured line magnitude takes the multiplicative form $r_k=m_k\eta_k$ with $0<\eta_{\min}\le\eta_k\le\eta_{\max}$ and $c:=\eta_{\max}/\eta_{\min}\ge1$. This single ratio $c$ unifies three practical error budgets: (i)~broadband line-to-line non-fundamental RMS ratio at most $\tau$, where $\eta_{\min}=1$ and $\eta_{\max}=\sqrt{1+\tau^2}$; (ii)~per-channel PT or voltmeter gain mismatch within $\pm\varepsilon$, where $\eta_{\min}=1-\varepsilon$ and $\eta_{\max}=1+\varepsilon$; and (iii)~both combined, with $c=\frac{1+\varepsilon}{1-\varepsilon}\sqrt{1+\tau^2}$. Here $\tau$ denotes the line-to-line non-fundamental ratio rather than phase-to-neutral THD, because balanced triplen harmonics cancel in line-to-line voltages. Accounting for the coupled shift of the three-line mean yields a strictly tighter fractional-linear bracket than independent ratio bounding.
+
+\begin{corollary}[Sharp generalized RMS and gain-mismatch bracket]\label{cor:rms}
+Let $r_k=m_k\eta_k$ for $k=0,1,2$ with fundamental line magnitudes $m_k>0$ and channel factors $0<\eta_{\min}\le\eta_k\le\eta_{\max}$; put $c=\eta_{\max}/\eta_{\min}\ge1$ and let $L_{\rm rms}=\LVUR(r_0,r_1,r_2)$. Then the fundamental LVUR $L=\LVUR(m_0,m_1,m_2)$ satisfies $L_{\rm lo}\le L\le L_{\rm hi}$, where
+\begin{equation}\label{eq:rms}
+L_{\rm lo}=\max\!\left(0,\;\frac{(c+2)L_{\rm rms}-2(c-1)}{(2c+1)-(c-1)L_{\rm rms}}\right),\qquad
+L_{\rm hi}=\frac{2(c-1)+(2c+1)L_{\rm rms}}{c+2+(c-1)L_{\rm rms}}.
+\end{equation}
+For any VUF limit $u_{\lim}\in(0,1)$ under $0\le\VUF<1$, $L_{\rm hi}\le D(u_{\lim})$ guarantees $\VUF\le u_{\lim}$ and $L_{\rm lo}>U(u_{\lim})$ proves $\VUF>u_{\lim}$.
+\end{corollary}
+
+\begin{proof}
+Rescaling $w_k=r_k/\eta_{\min}$ preserves $L_{\rm rms}$ and gives $m_k\le w_k\le c\,m_k$. Write $M=\sum_j m_j=3\bar m$ and $W=\sum_j w_j=3\bar w$. For each $k$, $M-m_k\ge(W-w_k)/c$ and $w_k\le(1+L_{\rm rms})\bar w$, so
+\[
+\frac{m_k}{\bar m}=\frac{3m_k}{m_k+(M-m_k)}\le\frac{3w_k}{w_k+(W-w_k)/c}\le\frac{3c(1+L_{\rm rms})}{3+(c-1)(1+L_{\rm rms})}=1+L_{\rm hi}.
+\]
+Similarly, $m_k\ge w_k/c$, $M-m_k\le W-w_k$, and $w_k\ge(1-L_{\rm rms})\bar w$ give $1-m_k/\bar m\le\frac{2(c-1)+(c+2)L_{\rm rms}}{2c+1+(c-1)L_{\rm rms}}\le L_{\rm hi}$ since $c\ge1$. Thus $L\le L_{\rm hi}$. Replacing $(m,w)$ by $(w,c\,m)$ gives the symmetric bound $L_{\rm rms}\le\frac{2(c-1)+(2c+1)L}{c+2+(c-1)L}$. Since $c\ge1$ and $L_{\rm rms}<2$ for any positive triple, the denominator $(2c+1)-(c-1)L_{\rm rms}$ is at least $3>0$; solving for $L$ and combining with $L\ge0$ yields $L\ge L_{\rm lo}$. Applying Corollary~\ref{cor:cert} to $[L_{\rm lo},L_{\rm hi}]$ completes the proof.
+\end{proof}
+
+Bounding $m_k$ and $\bar m$ separately yields the mean-decoupled bracket $L_{\rm hi}^{\rm dec}=\max(c(1+L_{\rm rms})-1,\,1-(1-L_{\rm rms})/c)$ and $L_{\rm lo}^{\rm dec}=\max(0,\min((1+L_{\rm rms})/c-1,\,1-c(1-L_{\rm rms})))$. Over unconstrained positive triples $m_k>0$ with independent multipliers $\eta_k\in[\eta_{\min},\eta_{\max}]$, both endpoints of~\eqref{eq:rms} are sharp and cut distortion-induced slack by roughly one-third relative to $[L_{\rm lo}^{\rm dec},L_{\rm hi}^{\rm dec}]$. Restricted to nondegenerate closed fundamental triangles with $L<1$, the upper endpoint $L_{\rm hi}$ is attained whenever $L_{\rm hi}<1/2$ by the strict-triangle configuration $m\propto(1+L_{\rm hi},1-L_{\rm hi}/2,1-L_{\rm hi}/2)$ with channel factors $(\eta_0,\eta_1,\eta_2)=(\eta_{\min},\eta_{\max},\eta_{\max})$, as formally verified in Lean by \texttt{corollary2\_rms\_upper\_attained}. Under orthogonal harmonic distortion with physical line-voltage closure $e_{ab}(t)+e_{bc}(t)+e_{ca}(t)\equiv0$, those same factors $(1,\sqrt{1+\tau^2},\sqrt{1+\tau^2})$ are realized analytically by zero residual on line~$ab$ and opposite equal orthogonal residuals $e_{bc}=-e_{ca}$ of ratio $\tau$ on lines~$bc$ and~$ca$.
+
+For the lower endpoint, whenever $L_{\rm lo}>0$, exchanging $(m,w)$ with $(w,cm)$ attains $L_{\rm lo}$ at $r\propto(1+L_{\rm rms},1-L_{\rm rms}/2,1-L_{\rm rms}/2)$ with $(\eta_0,\eta_1,\eta_2)=(\eta_{\max},\eta_{\min},\eta_{\min})$, yielding $m\propto((1+L_{\rm rms})/c,\,1-L_{\rm rms}/2,\,1-L_{\rm rms}/2)$. Independent per-channel gain mismatch with $\tau=0$ and $\varepsilon>0$ realizes this single-line amplification whenever $m$ satisfies the strict triangle inequalities, whereas harmonic distortion cannot place residual energy on one line alone without violating closure. Nevertheless, evaluating the physically closed one-low waveform $e_{ab}=0,e_{bc}=-e_{ca}$ at $u_{\lim}=2\%$ and $\tau=5\%$ gives a violation threshold of $2.0921\%$ versus $2.0938\%$ from~\eqref{eq:rms}, a gap of just $0.0017$ percentage points.
+
+Crucially, per-channel calibration error dominates moderate harmonic distortion because gain mismatch enters $c-1$ linearly as $c-1\approx2\varepsilon$, whereas orthogonal harmonics enter quadratically as $c-1\approx\tau^2/2$. At $u_{\lim}=2\%$, Corollary~\ref{cor:rms} widens the $0.28$-percentage-point fundamental undecidable band to $0.34$ percentage points at $\tau=3\%$, requiring $\le1.7014\%$ for compliance and $>2.0400\%$ for violation, and to $0.45$ percentage points at $\tau=5\%$, with cutoffs $1.6477\%$ and $2.0938\%$. By contrast, a $\pm0.2\%$ per-channel PT or voltmeter gain error alone at $\tau=0$ widens the $2\%$ band to $0.82$ percentage points, with cutoffs $\le1.4629\%$ and $>2.2792\%$; combining $\tau=5\%$ distortion with $\pm0.1\%$ gain error yields $\le1.5133\%$ and $>2.2286\%$. Third, finite-window spectral leakage under off-nominal frequency is summarized below.
+
+\begin{remark}[Frequency mismatch]\label{rem:freq}
+In a discrete Fourier transform (DFT) estimator applied to stationary fundamental sinusoids, a window duration mismatched to the actual period mixes positive- and negative-sequence channels~\cite{phadke2008}. Class~A instruments compliant with IEC~61000-4-30~\cite{iec61000430} resynchronize the ten-cycle window to the measured power frequency, eliminating leakage for stationary tones, whereas a fixed nominal $f_0=50$~Hz rectangular ten-cycle window exhibits a worst-case first-order VUF leakage of approximately $|\Delta f|/(2f_0)$: a $0.15$~Hz offset consumes roughly $0.15$ percentage points, matching the full Class~A unbalance uncertainty allowance. Composing the exact sequence-mixing DFT channel interval, which is formalized in Lean, with Theorem~\ref{thm:inverse} shows that a $2\%$ LVUR reading from such an unsynchronized window at $+0.2$~Hz offset is compatible with true VUF values from $1.79\%$ to $2.51\%$.
+\end{remark}
+
+\subsection{Motor derating: NEMA MG~1 versus IEC~60034-26}\label{subsec:derating}
+
+IEC~60034-26~\cite{iec6003426} indexes induction-motor derating directly by negative-sequence VUF; we cite the 2006 edition, noting that its 2026 revision extends coverage to design~NE under the same VUF index and 5\% ceiling. By contrast, NEMA MG~1 Fig.~14-1~\cite{nemaMG1} specifies a nonincreasing permissible output fraction $f(\LVUR)$ on $[0,5\%]$ and advises against operation above $5\%$ LVUR, with modern high-efficiency motors showing comparable sensitivity~\cite{donolo2020}. When a NEMA-rated motor is monitored by a VUF-reporting meter, Theorem~\ref{thm:forward} yields the worst-case conservative derating function over all compatible line-voltage triangles:
+\begin{equation}\label{eq:derating}
+f_{\VUF}(u)=f\big(U(u)\big),\qquad 0<u\le u_-(5\%),\quad u_-(5\%)\ge4.9433\%.
+\end{equation}
+Here the directional asymmetry of Theorems~\ref{thm:forward} and~\ref{thm:multiplier} is decisive. Converting VUF into NEMA LVUR introduces only a modest upward shift: over $0<u\le5\%$, $U(u)-u$ reaches at most $0.058$ percentage points, with $U=2.0097\%,3.0215\%,4.0376\%,5.0000\%$ at $u=2\%,3\%,4\%,4.9433\%$. The primary safety role of~\eqref{eq:derating} is therefore guaranteeing via $u\le4.9433\%$ that LVUR never crosses the $5\%$ operating ceiling. In the reverse direction, however, substituting an LVUR voltmeter reading directly into IEC~60034-1 ($1.0\%$ or $1.5\%$) or the IEC~60034-26 derating curve can understate true VUF by up to $13.5\%$ relative, since $D(u)/u\ge0.8648$ on $u\le5\%$, risking significant stator and rotor thermal under-derating~\cite{lee1999,faiz2004}.
+
+\section{Field validation}\label{sec:field}
+
+We evaluate the decision rules across three open-access, independently acquired field datasets covering two complementary operating regimes. Continuous 25~kHz raw waveforms with real broadband harmonic distortion validate the sharp RMS bracket~\eqref{eq:rms}, the aggregation certificates~\eqref{eq:pooling}, and active-boundary discrimination at the sample 95th percentile. Boundary-crossing synchronized PMU phasor recordings spanning 0.001\%--37.188\% VUF then evaluate fundamental Corollary~\ref{cor:cert} directly across all six thresholds of Table~\ref{tab:thresholds}.
+
+\subsection{Continuous 25~kHz photovoltaic-feeder waveforms (KIT)}\label{subsec:kit}
+
+Two one-hour, 25~kHz recordings of the three phase-to-neutral voltages at a German low-voltage photovoltaic connection point, acquired on 20 and 21 September 2024 by Förstner et al.~\cite{kitdata,forstner2026}, are converted to cyclic line-to-line voltages. Consecutive ten-cycle windows are delimited by rising zero crossings of a bandpass-filtered reference line voltage; each window is then resampled by four-point Lagrange interpolation onto 5,200 coherent samples for FFT extraction of fundamental phasors, line-voltage THD-F up to the 12.5~kHz Nyquist limit, and broadband non-fundamental RMS ratio $\tau_j$ including interharmonics and noise. Across all 36,004 serially correlated ten-cycle windows, fundamental VUF spans $0.123\%$--$0.439\%$ and line-voltage THD-F spans $2.4\%$--$3.8\%$.
+
+Every window passes the Theorem~\ref{thm:inverse} numerical consistency check on the phasor pipeline (Fig.~\ref{fig:field}a) and satisfies the sharp RMS bracket~\eqref{eq:rms} when evaluated empirically with each window's measured maximum broadband ratio $\tau_j$, confirming the orthogonality premise on real distorted waveforms with zero violations. All 36,004 windows lie below every limit in Table~\ref{tab:thresholds}. Across all 12 ten-minute blocks, the quadratic-mean VUF reaches a maximum of $0.3643\%$ and obeys both the per-window pooling bound and the secant certificate~\eqref{eq:pooling}, with the secant excess over per-window pooling remaining below $0.0001$ percentage points.
+
+To test discrimination near an active boundary within this dataset, we evaluate the rules at a surrogate threshold set at the sample 95th-percentile VUF of $0.3775\%$, where all certificates remain error-free. Because this surrogate threshold sits inside the bulk of the sample distribution, the fundamental rule leaves $28.85\%$ of windows undecidable with 823 certified as exceeding the cutoff; the sharp RMS rule~\eqref{eq:rms} leaves $49.44\%$ undecidable with 48 certified as exceeding, improving on $52.31\%$ and 5 under the mean-decoupled bracket $[L_{\rm lo}^{\rm dec},L_{\rm hi}^{\rm dec}]$. Over the same threshold, naive LVUR substitution falsely passes 945 of the 1,800 exceedances.
+
+\subsection{Boundary-crossing synchronized PMU recordings (LBNL and GridGnosis)}\label{subsec:pmu}
+
+To evaluate Corollary~\ref{cor:cert} directly across the regulatory thresholds of Table~\ref{tab:thresholds}, we analyze two independent public synchronized-phasor libraries. The Lawrence Berkeley National Laboratory (LBNL) 480~V/277~V low-voltage distribution $\mu$PMU event library~\cite{lbnlpmu} contributes all 65 raw event recordings, totaling 9,097 frames at 120~Hz on a 60~Hz nominal grid with zero dropped rows. The GridGnosis voltage-event dataset~\cite{gridgnosis} contributes all 16 energized event recordings, totaling 16,618 valid frames at 50~Hz from primary energized bus bays across six 132~kV Cyprus substations. Cyclic line-to-line phasors yield exact VUF and fundamental LVUR on every frame, and all 25,715 frames satisfy positive-sequence dominance $0\le\VUF<1$. Because these libraries comprise event-triggered disturbance recordings rather than continuous one-week logs, they test single-frame decision certification across real threshold crossings---including numerical cutoff evaluation at the 1.3\% and 2.6\% levels without attributing single-user emission shares---rather than multi-week EN~50160 or per-user GB/T~15543 compliance.
+
+\begin{table}[!ht]
+\caption{Single-frame decision performance of Corollary~\ref{cor:cert} versus naive LVUR substitution across Table~\ref{tab:thresholds} thresholds on boundary-crossing field PMU datasets (zero envelope violations and zero false certificates throughout; FP: false pass, FF: false fail).}\label{tab:pmu}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrrr@{}}
+\toprule
+Dataset & $u_{\lim}$ & $>u_{\lim}$ & Cert.\ $\le$ & Cert.\ $>$ & Undec.\ (\%) & FP / FF\\
+\midrule
+LBNL 480~V LV & 1.0\% & 970 & 8,110 & 963 & 24 (0.26) & 7 / 0\\
+(65 events, & 1.3\% & 935 & 8,151 & 926 & 20 (0.22) & 9 / 0\\
+9,097 frames, & 1.5\% & 909 & 8,171 & 902 & 24 (0.26) & 7 / 0\\
+VUF $\le 37.188\%$) & 2.0\% & 849 & 8,237 & 836 & 24 (0.26) & 13 / 0\\
+ & 2.6\% & 711 & 8,355 & 705 & 37 (0.41) & 6 / 1\\
+ & 4.0\% & 603 & 8,473 & 598 & 26 (0.29) & 5 / 2\\
+\midrule
+GridGnosis 50~Hz & 1.0\% & 197 & 16,413 & 196 & 9 (0.05) & 1 / 0\\
+(16 events, & 1.3\% & 102 & 16,502 & 97 & 19 (0.11) & 5 / 0\\
+16,618 frames, & 1.5\% & 48 & 16,521 & 46 & 51 (0.31) & 2 / 0\\
+VUF $\le 30.327\%$) & 2.0\% & 39 & 16,578 & 38 & 2 (0.01) & 1 / 0\\
+ & 2.6\% & 37 & 16,581 & 37 & 0 (0.00) & 0 / 0\\
+ & 4.0\% & 35 & 16,583 & 34 & 1 (0.01) & 0 / 0\\
+\botrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:pmu} and Fig.~\ref{fig:field}b summarize the results. Across all 25,715 pooled PMU frames, VUF reaches $37.188\%$ in LBNL with $\max|\VUF-\LVUR|=5.453$ percentage points, and $30.327\%$ in GridGnosis with $\max|\VUF-\LVUR|=1.323$ percentage points. As a numerical consistency check on the phasor pipeline, all frames satisfy Theorem~\ref{thm:inverse} with zero envelope violations and zero false certificates at every threshold from $1.0\%$ to $4.0\%$.
+
+Empirically, $\LVUR>\VUF$ occurs in 231 LBNL frames ($2.54\%$) and 341 GridGnosis frames ($2.05\%$), confirming field occurrence of the one-low regime. At the $2.0\%$ limit, Corollary~\ref{cor:cert} leaves only $0.26\%$ of LBNL frames and $0.01\%$ of GridGnosis frames undecidable while preventing 14 naive-LVUR false passes; individual LBNL frames reach $\LVUR=1.9937\%$ with $\VUF=2.2962\%$, close to $u_+(L)$. At $2.6\%$ and $4.0\%$ in LBNL, naive LVUR substitution commits both false passes and false fails ($6/1$ and $5/2$), demonstrating empirically why both endpoints $D(u_{\lim})$ and $U(u_{\lim})$ are needed.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{fig_field.pdf}
+\caption{Field validation across complementary operating regimes: (a) 36,004 ten-cycle windows from the continuous 25~kHz KIT LV photovoltaic feeder~\cite{kitdata} with the exact Theorem~\ref{thm:inverse} envelope and sample 95th-percentile boundary ($0.3775\%$); (b) 25,715 synchronized frames from the LBNL 480~V LV $\mu$PMU~\cite{lbnlpmu} and GridGnosis 50~Hz substation~\cite{gridgnosis} event libraries across the $2.0\%$ VUF limit, highlighting the outward-rounded conservative undecidable band $(1.7316\%,2.0098\%]$ enclosing $(D(2\%),U(2\%)]$ and all 14 naive-LVUR false passes ($\LVUR\le2\%$ with $\VUF>2\%$).}\label{fig:field}
+\end{figure}
+
+\section{Machine-checked proofs}\label{sec:lean}
+
+The conversion theorems of Section~\ref{sec:main} and the decision, RMS, and pooling results of Section~\ref{sec:engineering} are formally proved and kernel-checked in Lean~4~\cite{lean4} with Mathlib~\cite{mathlib}. Starting from the normalized line magnitudes~\eqref{eq:mags}, the formalization derives the $\beta$-invariant~\eqref{eq:invariant} and side parameterization~\eqref{eq:param} internally without unproved assumptions. Table~\ref{tab:lean} maps each paper result to its public Lean declarations among the 116 proved theorems; every declaration depends solely on Lean's three standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry} steps.
+
+Beyond rational interval enclosures for $L=2,5,10,20\%$, the library formalizes the main engineering guarantees directly: \texttt{table1\_thresholds} checks all twelve outward-rounded cutoffs in Table~\ref{tab:thresholds}; \texttt{corollary2\_rms} and \texttt{corollary2\_rms\_upper\_attained} prove the generalized sharp RMS/gain-mismatch bound and its strict-triangle upper attainment with channel factors $(\eta_{\min},\eta_{\max},\eta_{\max})$; and \texttt{pooling\_rms\_certificate}, \texttt{pooling\_chord\_certificate}, and \texttt{pooling\_direct\_D\_counterexample} formalize the quadratic-mean pooling bounds and non-transferability counterexample.
+
+Five items lie outside Lean: the time-domain harmonic-closure realization in Section~\ref{subsec:meters}; the $L_{\rm lo}$ sharpness construction and closed-waveform comparison ($2.0921\%$); the empirical NEMA curve composition~\eqref{eq:derating}; the first-order frequency-leakage approximation in Remark~\ref{rem:freq} (whereas the exact DFT channel intervals \texttt{dft\_line\_interval} and \texttt{composed\_interval} are formalized); and the Python field-validation scripts.
+
+The complete Lean~4 source, axiom-verification script, and recorded toolchain metadata for Lean~4.37.0-rc1 and Mathlib commit \texttt{31ce06ea}, built via \texttt{lean/build.sh} against a matching prebuilt Mathlib tree, are archived at \url{https://github.com/hyplf/vuf-lvur-bounds}.
+
+\begin{table}[!ht]
+\caption{Correspondence between paper results and public Lean~4 declarations (116 proved theorems total).}\label{tab:lean}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Paper result & Public Lean~4 declarations\\
+\midrule
+Invariant~\eqref{eq:invariant}, $\beta$-link, realizability & \texttt{heron\_beta}, \texttt{magnitude\_invariant}, \texttt{from\_magnitudes}, \texttt{triangle\_realization}\\
+Extremal shapes from~\eqref{eq:H2} & \texttt{reduced\_strictAnti}, \texttt{ordered\_max\_shape}, \texttt{ordered\_min\_shape}\\
+Theorem~\ref{thm:inverse} & \texttt{inverse\_closed}, \texttt{inverse\_half\_open}, \texttt{inverse\_endpoints}, \texttt{balance\_iff}\\
+Theorem~\ref{thm:forward}, envelopes & \texttt{upper\_bound}, \texttt{lower\_bound}, \texttt{forward\_interval}\\
+Theorem~\ref{thm:forward}, equality cases & \texttt{upper\_equality\_angles}, \texttt{lower\_iff\_progression}\\
+Elementary bounds~\eqref{eq:simple} & \texttt{lower\_certificate}, \texttt{upper\_certificate}\\
+Theorem~\ref{thm:multiplier} & \texttt{exact\_universal\_multiplier}, \texttt{universal\_multiplier\_attained}, \texttt{five\_percent\_band}\\
+Numeric endpoints \& Table~\ref{tab:thresholds} & \texttt{two\_percent\_reading}--\texttt{twenty\_percent\_reading}, \texttt{table1\_thresholds}\\
+Corollary~\ref{cor:cert} & \texttt{corollary1\_compliance}, \texttt{corollary1\_ambiguity}\\
+Two-stage pooling~\eqref{eq:pooling} & \texttt{uPlus\_over\_L\_strictMono}, \texttt{compliance\_95\_percent}, \texttt{pooling\_rms\_certificate}, \texttt{pooling\_chord\_certificate}, \texttt{pooling\_direct\_D\_counterexample}\\
+Rounded readings & \texttt{rounded\_readings}, \texttt{rounded\_readings\_half\_open}\\
+Sharp Corollary~\ref{cor:rms} & \texttt{corollary2\_rms}, \texttt{corollary2\_rms\_upper\_attained}\\
+NEMA 5\% \& DFT channel & \texttt{nema\_five\_percent}, \texttt{dft\_line\_interval}, \texttt{composed\_interval}\\
+\botrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}\label{sec:conclusion}
+
+Under positive-sequence dominance $0\le\VUF<1$, bidirectional conversion between fundamental LVUR and VUF admits an exact closed-form geometric solution governing negative-sequence unbalance, with zero sequence canceled identically in line-to-line voltages. For every $0<L<1/2$, attainable VUF values span a closed radical interval from the one-low, two-equal line configuration to an arithmetic progression, while $\LVUR/\VUF$ lies between exact envelopes with global supremum $1.047547\dots$ and sharp elementary bounds $\frac{\sqrt3}{2}\frac{u}{1+u^2}\le\LVUR\le u(1+u/4)$.
+
+These envelopes reveal a decisive engineering asymmetry below $5\%$ unbalance: LVUR can overstate VUF by at most $1.16\%$ relative, making $u\le4.9433\%$ sufficient to protect the $5\%$ NEMA ceiling, yet can understate VUF by up to $13.5\%$ relative. Extending the theory yields a sharp mean-coupled bracket unifying broadband harmonic distortion and per-channel calibration mismatch alongside per-window and secant aggregation certificates. In practice, a $\pm0.2\%$ per-channel gain mismatch widens the $2\%$ undecidable band more than $5\%$ line harmonic distortion.
+
+Across 36,004 continuous 25~kHz PV-feeder windows and 25,715 boundary-crossing field PMU frames spanning $0.001\%$--$37.188\%$ VUF, all measurements satisfy the fundamental envelopes and all feeder windows satisfy the sharp RMS bracket with zero false certificates while exposing naive-LVUR false passes and false fails; all 116 public theorems covering these results are machine-checked in Lean~4. For day-to-day compliance screening against a $2\%$ EN~50160, IEC~61000-2-2, or GB/T~15543 limit using scalar LVUR readings, engineers should replace direct $2\%$ comparison with the certified decision cutoffs $\le1.7316\%$ and $>2.0098\%$, tightening the band via~\eqref{eq:rms} whenever harmonic distortion or voltmeter gain tolerances are present.
+
+\backmatter
+
+\section*{Declarations}
+
+\begin{itemize}
+\item \textbf{Funding:} No external funding was received for conducting this study.
+\item \textbf{Competing interests:} The author declares no competing interests.
+\item \textbf{Ethics approval and consent to participate:} Not applicable.
+\item \textbf{Consent for publication:} Not applicable.
+\item \textbf{Data availability:} All three field datasets analyzed in Section~\ref{sec:field} are publicly available: KIT 25~kHz PV recordings on Zenodo at \url{https://doi.org/10.5281/zenodo.16306034} (CC~BY~4.0)~\cite{kitdata}, LBNL distribution $\mu$PMU events at \url{https://github.com/LBNL-ETA/pmu_event_library} (BSD~3-Clause)~\cite{lbnlpmu}, and GridGnosis PMU events on Zenodo at \url{https://doi.org/10.5281/zenodo.20308780} (CC~BY~4.0)~\cite{gridgnosis}.
+\item \textbf{Code availability:} Available at \url{https://github.com/hyplf/vuf-lvur-bounds}.
+\item \textbf{Author contribution:} Jiashuo Yan (ORCID: 0009-0002-0588-4434) is the sole author, formulated the research problem and mathematical framework, verified all derivations, Lean~4 proofs, Python scripts, and field results, and takes full responsibility for the publication.
+\item \textbf{Use of artificial intelligence (AI) tools:} During preparation of this work, the author used large language model assistants (Claude, Codex, DeepSeek, Qwen, and Gemini) for drafting and language editing, prototyping Lean~4 tactic scripts and Python verification routines, literature screening, and independent review checks. All mathematical theorems are independently verified by the Lean~4 kernel without unproved steps, and the author checked all derivations, citations, code, and numerical outputs and takes sole responsibility for the published work.
+\end{itemize}
+
+\bibliography{sn-bibliography}
+
+\end{document}

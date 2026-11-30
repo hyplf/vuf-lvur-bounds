@@ -1,0 +1,20 @@
+{
+  "seed": 78161,
+  "random_fft_cases": 750,
+  "max_abs_errors": {
+    "joint FFT containment": 0,
+    "balanced measured triangle inverse": 1.3700542438417815e-15,
+    "balanced scalar reading endpoints": 0,
+    "joint recovered FFT phasors": 1.4060466165506381e-15,
+    "joint L witness": 6.661338147750939e-16,
+    "joint endpoint attained": 6.162964355784181e-14,
+    "open upper limit approached": 9.960160565092302e-06,
+    "normalized lower envelope decreases": 0,
+    "upper envelope strictly increases": 0,
+    "lower envelope strictly increases": 0
+  },
+  "u_given_measured_L_002_at_plus_02Hz": [
+    0.017908405256363082,
+    0.025095611461730945
+  ]
+}

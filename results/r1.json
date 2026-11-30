@@ -1,0 +1,110 @@
+{
+  "python": "3.11.2",
+  "numpy": "2.1.3",
+  "scipy": "1.15.2",
+  "sympy": "1.13.3",
+  "mpmath": "1.3.0",
+  "seed": 493852,
+  "grid": [
+    760,
+    2161
+  ],
+  "random_cases": 80000,
+  "symbolic_zero_residuals": [
+    "quadratic sum of normalized sides",
+    "normalized Heron product",
+    "Heron in squared sides",
+    "axis H versus VUF",
+    "sign of singleton comparison",
+    "decreasing upper numerator",
+    "lower boundary equation",
+    "simple lower bound slack",
+    "rational parameter",
+    "rational g",
+    "sign of u parameter derivative",
+    "sign of g derivative",
+    "inverse stable lower endpoint"
+  ],
+  "max_abs_errors": {
+    "dense forward containment": 4.440892098500626e-16,
+    "grid maximum matches sharp maximum": 4.440892098500626e-16,
+    "simple lower certificate": 0,
+    "squared magnitude sum": 5.329070518200751e-15,
+    "dense inverse containment": 3.3306690738754696e-16,
+    "random containment": 0,
+    "Heron invariant": 2.3869795029440866e-15,
+    "CIGRE beta invariant": 2.8033131371785203e-15,
+    "sampled lower extremizers": 6.661338147750939e-16,
+    "sampled upper extremizers": 4.579669976578771e-16,
+    "simple bound at random u": 0,
+    "angle reflection and permutation": 1.7763568394002505e-15,
+    "inverse lower endpoint": 5.551115123125783e-16,
+    "inverse upper endpoint": 6.779021788361206e-13,
+    "independent angular minimization": 8.362316950005777e-10,
+    "independent minimizing phase radians": 1.0175263687184355e-08,
+    "reconstructed triangle LVUR": 3.3306690738754696e-16,
+    "inverse witness family": 2.4424906541753444e-15,
+    "inverse family monotonicity": 0,
+    "inverse first witness": 3.3306690738754696e-16,
+    "inverse last witness": 2.4424906541753444e-15,
+    "independent global optimum u": 1.2904223412046889e-08,
+    "global maximum value": 2.220446049250313e-16,
+    "global bound on u grid": 0,
+    "high precision lower witnesses": 3.162659382969157e-81,
+    "small-u lower slope": 4.600759957604831e-49
+  },
+  "u_star": 0.4215351654086269,
+  "g_star": 1.047547277979579,
+  "examples": [
+    {
+      "u": 0.01,
+      "min_L": 0.008659793963499198,
+      "max_L": 0.0100246257959474,
+      "phi_min_deg": 29.85676845915254,
+      "u_given_L_equal_to_input": [
+        0.009975493842319931,
+        0.011547823466613826
+      ]
+    },
+    {
+      "u": 0.02,
+      "min_L": 0.017316827520675506,
+      "max_L": 0.02009701296564348,
+      "phi_min_deg": 29.713584364091282,
+      "u_given_L_equal_to_input": [
+        0.01990390290990385,
+        0.023100559512809815
+      ]
+    },
+    {
+      "u": 0.05,
+      "min_L": 0.043243765952831865,
+      "max_L": 0.050578657392378094,
+      "phi_min_deg": 29.284791018552617,
+      "u_given_L_equal_to_input": [
+        0.0494338657048712,
+        0.05783780030997596
+      ]
+    },
+    {
+      "u": 0.5,
+      "min_L": 0.37700878468671056,
+      "max_L": 0.5231663753189798,
+      "phi_min_deg": 23.788771160582844,
+      "u_given_L_equal_to_input": [
+        0.47759225007251715,
+        1.0
+      ]
+    },
+    {
+      "u": 0.9,
+      "min_L": 0.4962523486854652,
+      "max_L": 0.9115674369354332,
+      "phi_min_deg": 21.847519205542127,
+      "u_given_L_equal_to_input": [
+        0.8872172004969068,
+        1.0
+      ]
+    }
+  ]
+}

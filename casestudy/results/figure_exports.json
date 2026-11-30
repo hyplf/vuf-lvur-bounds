@@ -1,0 +1,11 @@
+{
+  "width_in": 6.85,
+  "png_dpi": 450,
+  "matplotlib": "3.11.2",
+  "figures": [
+    "lvur_vuf_envelopes.pdf",
+    "lvur_vuf_envelopes.png",
+    "vuf_thd_pv_timeseries.pdf",
+    "vuf_thd_pv_timeseries.png"
+  ]
+}
