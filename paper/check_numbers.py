@@ -82,7 +82,8 @@ add(f"{np.floor(D(0.05) / 0.05 * 1e8) / 1e8:.8f}", "D/u 5% outward 8dp")
 add(f"{np.ceil(U(0.05) / 0.05 * 1e8) / 1e8:.8f}", "g 5% outward 8dp")
 add(f"{np.floor(D(0.05) / 0.05 * 1e4) / 1e4:.4f}", "D/u 5% outward 4dp")
 add(f"{np.ceil(U(0.05) / 0.05 * 1e4) / 1e4:.4f}", "g 5% outward 4dp")
-add("1.16", "max percent overstatement on u<=5%")
+add(f"{np.ceil((U(0.05) / 0.05 - 1) * 10000) / 100:.2f}", "max percent overstatement on u<=5% outward up")
+add(f"{np.ceil((1 - D(0.05) / 0.05) * 10000) / 100:.2f}", "max percent understatement on u<=5% outward up")
 add(f"{(U(0.02) - D(0.02)) * 100:.2f}", "undecidable band width at 2%")
 add(f"{u_plus(0.02) / 0.02:.4f}", "u+/L 2%")
 add(f"{u_plus(0.20) / 0.20:.4f}", "u+/L 20%")
@@ -92,23 +93,24 @@ add(f"{D(0.03) / 0.03:.4f}", "D/u 3%")
 add(f"{U(0.02) / 0.02:.4f}", "g 2%")
 add(f"{U(0.03) / 0.03:.4f}", "g 3%")
 
-# NEMA derating shift values U(u) at 2%, 3%, 4%, 4.9433%
-for u_v in (0.02, 0.03, 0.04, 0.049433):
-    add(f"{U(u_v) * 100:.4f}", f"U({u_v*100:.4f}%)")
+# NEMA derating shift values: outward-rounded U(u) at 2%, 3%, 4% plus exact 5dp references at 4.9433% and u_-(5%)
+for u_v in (0.02, 0.03, 0.04):
+    add(up(U(u_v)), f"U({u_v*100:.0f}%) outward up")
+add(f"{np.floor(U(0.049433) * 1e7) / 1e5:.5f}", "U(4.9433%) 5dp truncated")
+add(f"{np.floor(u_minus(0.05) * 1e7) / 1e5:.5f}", "u-(5%) 5dp truncated")
 add(f"{(U(0.05) - 0.05) * 100:.3f}", "max U(u)-u on u<=5%")
-add("5.0000", "U(u-(5%)) = 5.0000%")
 
-# Two-stage pooling chord slopes & counterexample
-add(f"{u_plus(0.025) / 0.025:.4f}", "chord slope 2.5%")
-add(f"{u_plus(0.05) / 0.05:.4f}", "chord slope 5%")
+# Two-stage pooling secant slopes (outward-rounded UP!) & counterexample
+add(f"{np.ceil((u_plus(0.025) / 0.025) * 1e4) / 1e4:.4f}", "secant slope 2.5% outward up")
+add(f"{np.ceil((u_plus(0.05) / 0.05) * 1e4) / 1e4:.4f}", "secant slope 5% outward up")
 L2_ce = 0.024488
 add(f"{L2_ce * 100:.4f}", "pooling counterexample L2")
 add(f"{(u_plus(L2_ce) / np.sqrt(2)) * 100:.4f}", "pooling counterexample u_agg")
 
-# Pillay one-high construction lower ends (d=+L, w=0 family)
+# Pillay one-high construction lower ends (d=+L, w=0 family; outward-rounded DOWN)
 for L in (0.10, 0.20):
     H = (1 + L) * np.sqrt(1 - 2 * L) / (1 + L * L / 2)
-    add(f"{np.sqrt((1 - H) / (1 + H)) * 100:.4f}", f"Pillay construction {L}")
+    add(dn(np.sqrt((1 - H) / (1 + H))), f"Pillay construction {L} outward down")
 
 # Registered literature, standard, and layout values
 for v, why in [
