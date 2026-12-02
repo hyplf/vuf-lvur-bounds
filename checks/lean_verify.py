@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,25 +29,46 @@ for name in names:
     declarations[name] = axioms
 
 pin = (LEAN / "lean-toolchain").read_text().strip()
-tc = Path.home() / ".elan/toolchains" / pin.replace("/", "--").replace(":", "---") / "bin/lean"
-if tc.exists():
-    raw_version = subprocess.check_output([tc, "--version"], text=True).strip()
+elan_home = Path(os.environ.get("ELAN_HOME", Path.home() / ".elan"))
+tc = elan_home / "toolchains" / pin.replace("/", "--").replace(":", "---") / "bin/lean"
+lean_bin = str(tc) if tc.exists() else shutil.which("lean")
+if lean_bin:
+    raw_version = subprocess.check_output([lean_bin, "--version"], text=True).strip()
     m_ver = re.search(r"Lean \(version ([^,]+),.*commit ([0-9a-f]+)", raw_version)
     version = f"Lean {m_ver.group(1)} (commit {m_ver.group(2)[:12]})" if m_ver else pin
 else:
     version = pin
 
-cache = LEAN / Path(os.environ.get("VUF_LEAN_PACKAGES", ".lake/packages"))
-git_rev = subprocess.run(
-    ["git", "-C", str(cache / "mathlib"), "rev-parse", "HEAD"],
-    capture_output=True, text=True,
-)
-if git_rev.returncode == 0 and git_rev.stdout.strip():
-    revision = git_rev.stdout.strip()
-else:
-    # Fallback when prebuilt mathlib cache lacks .git metadata or Seatbelt blocks git
+
+def resolve_mathlib_revision() -> str:
+    env_cache = os.environ.get("VUF_LEAN_PACKAGES")
+    candidates = []
+    if env_cache:
+        p = Path(env_cache)
+        if not p.is_absolute():
+            p = LEAN / p
+        candidates.extend([p / "mathlib", p])
+    candidates.append(LEAN / ".lake/packages/mathlib")
+    for repo_dir in candidates:
+        if (repo_dir / ".git").exists():
+            git_rev = subprocess.run(
+                ["git", "-C", str(repo_dir), "rev-parse", "HEAD"],
+                capture_output=True, text=True,
+            )
+            if git_rev.returncode == 0 and git_rev.stdout.strip():
+                return git_rev.stdout.strip()
+    manifest = LEAN / "lake-manifest.json"
+    if manifest.exists():
+        for pkg in json.loads(manifest.read_text()).get("packages", []):
+            if pkg.get("name") == "mathlib" and pkg.get("rev"):
+                return pkg["rev"]
     prev = ROOT / "results/lean.json"
-    revision = json.loads(prev.read_text()).get("mathlib_revision", "unknown") if prev.exists() else "unknown"
+    if prev.exists():
+        return json.loads(prev.read_text()).get("mathlib_revision", "unknown")
+    return "unknown"
+
+
+revision = resolve_mathlib_revision()
 
 data = {
     "command": "bash lean/build.sh",
