@@ -24,9 +24,15 @@ python3 -B casestudy/pmu_validation.py --lbnl <lbnl_dir> --gridgnosis <gridgnosi
 bash lean/build.sh
 ```
 
-## Lean 4 Offline / Clean-Environment Build
+## Lean 4 Clean-Room & Offline Build
 
-The Lean formalization builds offline via `bash lean/build.sh` against Lean `4.37.0-rc1` (`lean/lean-toolchain`) and a matching prebuilt Mathlib package tree (`mathlib` commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, recorded in `results/lean.json`). On a clean machine without a local cache, check out `mathlib4` at commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, fetch prebuilt `.olean` files via `lake exe cache get`, and run `VUF_LEAN_PACKAGES=/path/to/mathlib4 bash lean/build.sh` (or point `VUF_LEAN_PACKAGES` to a downstream project's `.lake/packages` directory containing `mathlib`).
+The Lean formalization pins Lean `4.37.0-rc1` (`lean/lean-toolchain`) and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` directly in `lean/lakefile.toml` and `lean/lake-manifest.json` (also recorded in `results/lean.json`). On any clean machine with `elan` / `lake` installed:
+
+```sh
+cd lean && lake exe cache get && lake build && lake env lean Axioms.lean
+```
+
+Equivalently, run `bash lean/build.sh` (or `python3 -B checks/lean_verify.py`) from the repository root. For offline environments with an existing prebuilt Mathlib tree at commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, pass `VUF_LEAN_PACKAGES=/path/to/mathlib4 bash lean/build.sh` (or point `VUF_LEAN_PACKAGES` to a project's `.lake/packages` directory containing `mathlib`).
 
 ## License
 
