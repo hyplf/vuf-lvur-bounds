@@ -130,10 +130,6 @@ for v, why in [
     ("4.37", "Lean version"),
     ("4.2", "GB/T / EN clause"),
     ("7.2", "IEC 60034-1 clause"),
-    ("52.31", "previous mean-decoupled KIT RMS undecidable %"),
-    ("0.0001", "KIT 10-min chord excess upper bound"),
-    ("1.9937", "LBNL false-pass example LVUR"),
-    ("2.2962", "LBNL false-pass example VUF"),
 ]:
     add(v, why)
 
@@ -152,6 +148,12 @@ add(f"{d['vuf']['max'] * 100:.3f}", "KIT VUF max")
 add(f"{d['vuf']['p95'] * 100:.4f}", "KIT p95 limit")
 add(f"{f['compliance']['observed_p95']['all']['fund']['undecidable_fraction'] * 100:.2f}", "KIT undecidable fund")
 add(f"{f['compliance']['observed_p95']['all']['rms']['undecidable_fraction'] * 100:.2f}", "KIT undecidable sharp rms")
+dec_p95 = f["compliance"]["observed_p95"]["all"]["rms_mean_decoupled"]
+assert dec_p95["proved_violating"] == 5 and dec_p95["incorrect_certificates"] == 0
+add(f"{dec_p95['undecidable_fraction'] * 100:.2f}", "KIT undecidable mean-decoupled rms")
+sec_excess_pp = kit_all["secant_pooling_max_excess"] * 100.0
+assert 0.0 <= sec_excess_pp < 1e-4, f"Unexpected KIT 10-min secant excess: {sec_excess_pp} pp"
+add(f"{np.ceil(sec_excess_pp * 1e4) / 1e4:.4f}", "KIT 10-min secant excess 4dp upper bound")
 max_10m_vuf = max(b["vuf"] for r in kit_all["recordings"] for b in r["utc_10_min"])
 add(f"{max_10m_vuf * 100:.4f}", "KIT max 10-min VUF")
 
@@ -165,6 +167,10 @@ for key in ("lbnl", "gridgnosis", "pooled"):
     add(f"{s['lvur_gt_vuf_fraction'] * 100:.2f}", f"{key} LVUR>VUF %")
     for lim, row in s["thresholds"].items():
         add(f"{row['undecidable_fraction'] * 100:.2f}", f"{key} {lim} undecidable %")
+        wfp = row.get("worst_naive_false_pass")
+        if wfp is not None:
+            add(f"{wfp['lvur'] * 100:.4f}", f"{key} {lim} worst naive false pass LVUR")
+            add(f"{wfp['vuf'] * 100:.4f}", f"{key} {lim} worst naive false pass VUF")
 
 raw_tex = (HERE / "manuscript.tex").read_text()
 tex = re.sub(r"(doi:[^\s,}]+|https?://[^\s,}]+|arXiv:[^\s,}]+|NAPS46351\.\d+\.\d+)", "", raw_tex)
