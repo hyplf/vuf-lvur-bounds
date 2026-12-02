@@ -25,7 +25,11 @@
         "undecidable_fraction": 0.0026382323843025172,
         "false_certificates": 0,
         "naive_false_pass": 7,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": {
+          "lvur": 0.009994288436985022,
+          "vuf": 0.010970017383648433
+        }
       },
       "1.3%": {
         "limit": 0.013,
@@ -36,7 +40,11 @@
         "undecidable_fraction": 0.0021985269869187643,
         "false_certificates": 0,
         "naive_false_pass": 9,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": {
+          "lvur": 0.01275456589434354,
+          "vuf": 0.014330882761331208
+        }
       },
       "1.5%": {
         "limit": 0.015,
@@ -47,7 +55,11 @@
         "undecidable_fraction": 0.0026382323843025172,
         "false_certificates": 0,
         "naive_false_pass": 7,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": {
+          "lvur": 0.01450133601248893,
+          "vuf": 0.01649542418020911
+        }
       },
       "2.0%": {
         "limit": 0.02,
@@ -58,7 +70,11 @@
         "undecidable_fraction": 0.0026382323843025172,
         "false_certificates": 0,
         "naive_false_pass": 13,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": {
+          "lvur": 0.019936521987629297,
+          "vuf": 0.022962291069628674
+        }
       },
       "2.6%": {
         "limit": 0.026,
@@ -69,7 +85,11 @@
         "undecidable_fraction": 0.004067274925799714,
         "false_certificates": 0,
         "naive_false_pass": 6,
-        "naive_false_fail": 1
+        "naive_false_fail": 1,
+        "worst_naive_false_pass": {
+          "lvur": 0.025779378947969445,
+          "vuf": 0.028398540111393228
+        }
       },
       "4.0%": {
         "limit": 0.04,
@@ -80,7 +100,11 @@
         "undecidable_fraction": 0.0028580850829943937,
         "false_certificates": 0,
         "naive_false_pass": 5,
-        "naive_false_fail": 2
+        "naive_false_fail": 2,
+        "worst_naive_false_pass": {
+          "lvur": 0.038260191526916065,
+          "vuf": 0.042012853312418275
+        }
       }
     },
     "source": "https://github.com/LBNL-ETA/pmu_event_library",
@@ -113,7 +137,11 @@
         "undecidable_fraction": 0.0005415814177398002,
         "false_certificates": 0,
         "naive_false_pass": 1,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": {
+          "lvur": 0.009356241654297826,
+          "vuf": 0.010186989683435609
+        }
       },
       "1.3%": {
         "limit": 0.013,
@@ -124,7 +152,11 @@
         "undecidable_fraction": 0.0011433385485618004,
         "false_certificates": 0,
         "naive_false_pass": 5,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": {
+          "lvur": 0.012122525617043745,
+          "vuf": 0.013140098117336442
+        }
       },
       "1.5%": {
         "limit": 0.015,
@@ -135,7 +167,11 @@
         "undecidable_fraction": 0.0030689613671922014,
         "false_certificates": 0,
         "naive_false_pass": 2,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": {
+          "lvur": 0.014209970806359218,
+          "vuf": 0.015837169301358478
+        }
       },
       "2.0%": {
         "limit": 0.02,
@@ -146,7 +182,11 @@
         "undecidable_fraction": 0.00012035142616440005,
         "false_certificates": 0,
         "naive_false_pass": 1,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": {
+          "lvur": 0.01902115595050713,
+          "vuf": 0.02028477142103198
+        }
       },
       "2.6%": {
         "limit": 0.026,
@@ -157,7 +197,8 @@
         "undecidable_fraction": 0.0,
         "false_certificates": 0,
         "naive_false_pass": 0,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": null
       },
       "4.0%": {
         "limit": 0.04,
@@ -168,7 +209,8 @@
         "undecidable_fraction": 6.0175713082200024e-05,
         "false_certificates": 0,
         "naive_false_pass": 0,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": null
       }
     },
     "doi": "10.5281/zenodo.20308780",
@@ -220,7 +262,11 @@
         "undecidable_fraction": 0.001283297686175384,
         "false_certificates": 0,
         "naive_false_pass": 8,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": {
+          "lvur": 0.009994288436985022,
+          "vuf": 0.010970017383648433
+        }
       },
       "1.3%": {
         "limit": 0.013,
@@ -231,7 +277,11 @@
         "undecidable_fraction": 0.001516624538207272,
         "false_certificates": 0,
         "naive_false_pass": 14,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": {
+          "lvur": 0.01275456589434354,
+          "vuf": 0.014330882761331208
+        }
       },
       "1.5%": {
         "limit": 0.015,
@@ -242,7 +292,11 @@
         "undecidable_fraction": 0.0029165856503986,
         "false_certificates": 0,
         "naive_false_pass": 9,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": {
+          "lvur": 0.01450133601248893,
+          "vuf": 0.01649542418020911
+        }
       },
       "2.0%": {
         "limit": 0.02,
@@ -253,7 +307,11 @@
         "undecidable_fraction": 0.0010110830254715147,
         "false_certificates": 0,
         "naive_false_pass": 14,
-        "naive_false_fail": 0
+        "naive_false_fail": 0,
+        "worst_naive_false_pass": {
+          "lvur": 0.019936521987629297,
+          "vuf": 0.022962291069628674
+        }
       },
       "2.6%": {
         "limit": 0.026,
@@ -264,7 +322,11 @@
         "undecidable_fraction": 0.0014388489208633094,
         "false_certificates": 0,
         "naive_false_pass": 6,
-        "naive_false_fail": 1
+        "naive_false_fail": 1,
+        "worst_naive_false_pass": {
+          "lvur": 0.025779378947969445,
+          "vuf": 0.028398540111393228
+        }
       },
       "4.0%": {
         "limit": 0.04,
@@ -275,7 +337,11 @@
         "undecidable_fraction": 0.001049970834143496,
         "false_certificates": 0,
         "naive_false_pass": 5,
-        "naive_false_fail": 2
+        "naive_false_fail": 2,
+        "worst_naive_false_pass": {
+          "lvur": 0.038260191526916065,
+          "vuf": 0.042012853312418275
+        }
       }
     }
   }
