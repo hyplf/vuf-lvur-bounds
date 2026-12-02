@@ -180,6 +180,12 @@ def summarize_dataset(name: str, files: int, dropped: int, vuf: np.ndarray, lvur
         false_cert = int(np.count_nonzero((comp & truth_gt) | (viol & ~truth_gt)))
         if false_cert:
             raise ValueError(f"{name} at {label}: {false_cert} false certificates!")
+        fp_mask = (l <= V) & truth_gt
+        worst_fp = None
+        if np.any(fp_mask):
+            fp_idx = np.flatnonzero(fp_mask)
+            best_i = int(fp_idx[np.argmax(v[fp_idx])])
+            worst_fp = {"lvur": float(l[best_i]), "vuf": float(v[best_i])}
         thresholds[label] = {
             "limit": V,
             "exceedances": int(truth_gt.sum()),
@@ -188,8 +194,9 @@ def summarize_dataset(name: str, files: int, dropped: int, vuf: np.ndarray, lvur
             "undecidable": int(undec.sum()),
             "undecidable_fraction": float(undec.mean()),
             "false_certificates": false_cert,
-            "naive_false_pass": int(np.count_nonzero((l <= V) & truth_gt)),
+            "naive_false_pass": int(fp_mask.sum()),
             "naive_false_fail": int(np.count_nonzero((l > V) & ~truth_gt)),
+            "worst_naive_false_pass": worst_fp,
         }
 
     out = {

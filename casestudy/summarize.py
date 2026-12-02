@@ -1,9 +1,11 @@
 """Build field statistics and plot inputs from saved window metrics."""
 
+import argparse
 import csv
 import json
 import math
 import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -31,8 +33,8 @@ def describe(x):
     ))
 
 
-def read_pv():
-    path = ROOT / "data" / "PVPower.csv"
+def read_pv(path=None):
+    path = Path(path) if path is not None else ROOT / "data" / "PVPower.csv"
     with path.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     utc_s = np.array([int(row["Time"]) / 1000 for row in rows])
@@ -130,15 +132,27 @@ def decisions(reading, limit, compliant_threshold, violating_threshold, actual, 
     }
 
 
+def mean_decoupled_rms_thresholds(limit, tau):
+    """Mean-decoupled RMS thresholds from Section 4.2: L_hi^dec <= D(limit), L_lo^dec > U(limit)."""
+    c = np.sqrt(1.0 + np.asarray(tau, dtype=float) ** 2)
+    comply = (1.0 + D(limit)) / c - 1.0
+    violate = c * (1.0 + U(limit)) - 1.0
+    return comply, violate
+
+
 def compliance(w, limits):
     results = {}
     for name, limit in limits:
         fund_thresholds = D(limit), U(limit)
         rms_limits = np.array([rms_thresholds(limit, tau) for tau in w["nonfund_max"]]).T
+        dec_limits = mean_decoupled_rms_thresholds(limit, w["nonfund_max"])
         results[name] = {
             "limit": limit,
             "fund_thresholds": dict(zip(("compliant_max", "violating_above"), map(float, fund_thresholds))),
             "rms_thresholds": {key: describe(x) for key, x in zip(("compliant_max", "violating_above"), rms_limits)},
+            "rms_mean_decoupled_thresholds": {
+                key: describe(x) for key, x in zip(("compliant_max", "violating_above"), dec_limits)
+            },
         }
         for state, keep in (("all", np.ones(len(w["vuf"]), dtype=bool)), *(
             (label, w["pv"] == i) for i, label in enumerate(LABELS)
@@ -146,6 +160,7 @@ def compliance(w, limits):
             results[name][state] = {
                 "fund": decisions(w["lvur_fund"], limit, *fund_thresholds, w["vuf"], keep),
                 "rms": decisions(w["lvur_rms"], limit, *rms_limits, w["vuf"], keep),
+                "rms_mean_decoupled": decisions(w["lvur_rms"], limit, *dec_limits, w["vuf"], keep),
             }
     return results
 
@@ -169,10 +184,17 @@ def aggregate(w, origin, pv, step, ten_minute):
                 "vuf", "thdf_max", "nonfund_max", "lvur_fund", "lvur_rms",
             )})
             if ten_minute:
-                vuf_lo, vuf_hi = u_minus(w["lvur_fund"][keep]), u_plus(w["lvur_fund"][keep])
+                lf_bin = w["lvur_fund"][keep]
+                vuf_lo, vuf_hi = u_minus(lf_bin), u_plus(lf_bin)
+                vuf_hi_pool = float(quadratic(vuf_hi))
+                l_max = float(np.max(lf_bin))
+                secant_hi = float((u_plus(l_max) / l_max) * row["lvur_fund"]) if l_max > 0 else 0.0
                 row.update(
                     window_duration_sum_s=float(w["duration_s"][keep].sum()),
-                    vuf_bound_from_window_endpoints=[float(quadratic(vuf_lo)), float(quadratic(vuf_hi))],
+                    lvur_fund_max=l_max,
+                    vuf_bound_from_window_endpoints=[float(quadratic(vuf_lo)), vuf_hi_pool],
+                    vuf_secant_upper_bound=secant_hi,
+                    secant_excess_over_window_pooling=float(secant_hi - vuf_hi_pool),
                     direct_envelope_from_aggregated_lvur=[
                         float(u_minus(row["lvur_fund"])), float(u_plus(row["lvur_fund"])),
                     ],
@@ -237,8 +259,14 @@ def dataset_summary(w, limits):
 
 
 def main():
-    windows = json.loads((RESULTS / "windows.json").read_bytes())
-    pv = read_pv()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--windows", type=Path, default=RESULTS / "windows.json")
+    ap.add_argument("--pv", type=Path, default=ROOT / "data" / "PVPower.csv")
+    ap.add_argument("--out", type=Path, default=RESULTS / "summary.json")
+    args = ap.parse_args()
+
+    windows = json.loads(args.windows.read_bytes())
+    pv = read_pv(args.pv)
     recs = [(rec, window_data(rec, windows["columns"], pv)) for rec in windows["recordings"]]
     pooled = {key: np.concatenate([w[key] for _, w in recs]) for key in recs[0][1]}
     ordered_u = np.sort(pooled["vuf"])
@@ -269,6 +297,7 @@ def main():
             "bins": len(rows),
             "outside": sum(not b[which][0] - TOLERANCE <= b["vuf"] <= b[which][1] + TOLERANCE for b in rows),
         }
+    summary["secant_pooling_max_excess"] = float(max(b["secant_excess_over_window_pooling"] for b in rows))
     # Attainable endpoint configurations illustrate why a window theorem
     # cannot automatically be applied to a pair of separately pooled indices.
     example = np.array([0.0012, 0.0044])
@@ -281,7 +310,8 @@ def main():
         "quadratic_aggregation_of_upper_endpoints": float(quadratic(u_plus(example))),
         "upper_endpoint_at_aggregated_lvur": float(u_plus(pooled_lvur)),
     }
-    (RESULTS / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     pooled_summary = summary["pooled"]
     print(pooled_summary["windows"], "windows")
     for name in ("fund_envelope", "rms_corollary", "vuf_using_rms_corollary"):
