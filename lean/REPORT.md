@@ -49,7 +49,7 @@ The following rational enclosures for the endpoints of Theorem 3 at LVUR $= 2, 5
 
 ## Reproduction and axioms
 
-From the project root, run `bash lean/build.sh`. The script uses the pinned Lean toolchain (`lean/lean-toolchain`, `Lean 4.37.0-rc1`) and a matching prebuilt Mathlib package tree at commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` (either under `lean/.lake/packages` or via `VUF_LEAN_PACKAGES`). On a clean environment, check out `mathlib4` at commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, run `lake exe cache get`, and pass `VUF_LEAN_PACKAGES=/path/to/mathlib4 bash lean/build.sh` (downstream `.lake/packages` directories containing `mathlib` are also supported). The final build step runs [Axioms.lean](Axioms.lean), which requests the transitive axioms of every public theorem individually.
+From the project root, run `bash lean/build.sh` (or inside `lean/`, run `lake exe cache get && lake build && lake env lean Axioms.lean`). The project pins Lean `4.37.0-rc1` (`lean/lean-toolchain`) and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` in `lean/lakefile.toml` and `lean/lake-manifest.json`. For offline environments with a prebuilt Mathlib package tree, pass `VUF_LEAN_PACKAGES=/path/to/mathlib4 bash lean/build.sh` (downstream `.lake/packages` directories containing `mathlib` are also supported). The final build step runs [Axioms.lean](Axioms.lean), which requests the transitive axioms of every public theorem individually.
 
 The offline build completed successfully with Lean 4.37.0-rc1. Each of the 116 public theorems depends on exactly `propext`, `Classical.choice`, and `Quot.sound`.
 
